@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Suwit Jawa</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+        font-family: "Segoe UI", sans-serif;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: linear-gradient(135deg, #1d2671, #c33764);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: white;
+      }
+
+      .game {
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(15px);
+        padding: 30px;
+        border-radius: 25px;
+        width: 340px;
+        text-align: center;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+      }
+
+      .game h1 {
+        margin-bottom: 15px;
+        letter-spacing: 2px;
+      }
+
+      .computer {
+        height: 140px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .computer img {
+        width: 110px;
+        transition: transform 0.4s;
+      }
+
+      .shake {
+        animation: shake 0.4s infinite;
+      }
+
+      @keyframes shake {
+        0% {
+          transform: rotate(0deg);
+        }
+        25% {
+          transform: rotate(10deg);
+        }
+        50% {
+          transform: rotate(0deg);
+        }
+        75% {
+          transform: rotate(-10deg);
+        }
+        100% {
+          transform: rotate(0deg);
+        }
+      }
+
+      .info {
+        margin: 15px 0;
+        padding: 10px;
+        background: rgba(0, 0, 0, 0.4);
+        border-radius: 10px;
+        font-size: 20px;
+        min-height: 45px;
+        transition: 0.3s;
+      }
+
+      .player {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 20px;
+      }
+
+      .player img {
+        width: 90px;
+        cursor: pointer;
+        transition: 0.3s;
+        border-radius: 15px;
+      }
+
+      .player img:hover {
+        transform: translateY(-10px) scale(1.05);
+      }
+
+      .active {
+        box-shadow: 0 0 20px gold;
+        transform: scale(1.1);
+      }
+
+      .win {
+        background: rgba(0, 255, 0, 0.3);
+      }
+      .lose {
+        background: rgba(255, 0, 0, 0.3);
+      }
+      .draw {
+        background: rgba(255, 255, 255, 0.2);
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="game">
+      <h1>SUWIT JAWA</h1>
+
+      <div class="computer">
+        <img style="border-radius: 15px" src="img/suwitjaw.jpg" id="computer" />
+      </div>
+
+      <div class="info" id="info">Pilih Jarimu ✋</div>
+
+      <div class="player">
+        <img src="img/gajah.png" id="gajah" />
+        <img src="img/orang.png" id="orang" />
+        <img src="img/semut.png" id="semut" />
+      </div>
+    </div>
+
+    <script>
+      function getComputer() {
+        const rand = Math.random();
+        if (rand < 0.33) return "gajah";
+        if (rand < 0.66) return "orang";
+        return "semut";
+      }
+
+      function getHasil(comp, player) {
+        if (comp === player) return "SERI";
+        if (player === "gajah") return comp === "semut" ? "KALAH" : "MENANG";
+        if (player === "orang") return comp === "gajah" ? "KALAH" : "MENANG";
+        if (player === "semut") return comp === "orang" ? "KALAH" : "MENANG";
+      }
+
+      const pilihan = document.querySelectorAll(".player img");
+      const imgComp = document.getElementById("computer");
+      const info = document.getElementById("info");
+
+      pilihan.forEach((img) => {
+        img.addEventListener("click", () => {
+          // reset
+          pilihan.forEach((i) => i.classList.remove("active"));
+          info.className = "info";
+
+          img.classList.add("active");
+          info.textContent = "Komputer memilih...";
+
+          imgComp.classList.add("shake");
+
+          setTimeout(() => {
+            const comp = getComputer();
+            const player = img.id;
+            const hasil = getHasil(comp, player);
+
+            imgComp.classList.remove("shake");
+            imgComp.src = "img/" + comp + ".png";
+
+            info.textContent = hasil;
+
+            if (hasil === "MENANG") info.classList.add("win");
+            if (hasil === "KALAH") info.classList.add("lose");
+            if (hasil === "SERI") info.classList.add("draw");
+          }, 1000);
+        });
+      });
+    </script>
+  </body>
+</html>
